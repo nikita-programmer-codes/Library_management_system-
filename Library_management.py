@@ -471,3 +471,41 @@ class Library():
         old_status = book[5]
         
         book_id = book[ 1]
+        self.cursor.execute("""
+        SELECT quantity FROM books 
+        WHERE book_id = ? 
+        """,(book_id,))
+        
+        book_quantity = self.cursor.fetchone()
+        
+        if old_status == 'ISSUED' and status == 'RETURNED':
+            quantity = book_quantity[0] + 1
+            
+        
+        elif old_status == 'RETURNED' and status == 'ISSUED':
+               
+            if book_quantity[0] <= 0:
+                print("Book not available.")
+                return   
+                
+            quantity = book_quantity[0] - 1                                                                                        
+        else:
+            quantity = book_quantity[0]                                                                            
+        self.cursor.execute("""
+        UPDATE issued_books SET status = ? WHERE issue_id = ? 
+        """,(status, issue_id))
+
+        self.cursor.execute("""
+        UPDATE books
+        SET quantity = ? 
+        WHERE book_id = ?
+        """,(quantity, book_id))
+                
+        self.conn.commit()
+            
+        if self.cursor.rowcount > 0:
+            print('status updated successfully.')
+        else:
+            print('No issue book found for this member and book.')
+            
+#×××××
