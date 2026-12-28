@@ -509,3 +509,229 @@ class Library():
             print('No issue book found for this member and book.')
             
 #×××××
+
+    def update_return_date(self):
+        return_date = input('Enter return date: ')
+        issue_id = int(input('Enter issue ID: '))
+
+        self.cursor.execute('''
+        SELECT * FROM issued_books
+        WHERE issue_id = ?
+        ''', (issue_id,))
+
+        record = self.cursor.fetchone()
+
+        if not record:
+            print('No issue record found.')
+            return
+
+        self.cursor.execute("""
+        UPDATE issued_books
+        SET return_date = ?
+        WHERE issue_id = ?
+        """, (return_date, issue_id))
+
+        self.conn.commit()
+
+        if self.cursor.rowcount > 0:
+            print('Updated return date successfully.')
+        else:
+            print('No issue record found.')
+            
+#×××××
+
+    def available_books(self):
+    
+        self.cursor.execute(
+        "SELECT * FROM books WHERE quantity > 0 ;"
+        )
+    
+        available  = self.cursor.fetchall()
+    
+        if not available :
+            print('No availability of this book.')
+        else:
+            for book in available:
+                print(book)
+            
+#×××××            
+            
+    def most_borrowed_book(self):
+    
+        self.cursor.execute("""
+        SELECT books.title, 
+        COUNT(*) AS borrow_count
+        FROM issued_books
+        JOIN books
+        ON issued_books.book_id =  books.book_id
+        GROUP BY books.title
+        ORDER BY borrow_count DESC
+        LIMIT 1;
+        """)
+    
+        borrow =  self.cursor.fetchall()
+    
+        if not borrow:
+            print ('There is no such borrowed books.')
+        else:
+            for book in borrow:
+                print(book)
+
+#×××××
+
+    def most_active_members(self):
+    
+        self.cursor.execute("""
+        SELECT members.name,
+        COUNT(*) AS borrow_count
+        FROM issued_books
+        JOIN members
+        ON issued_books.members_id = members.member_id
+        GROUP BY members.member_id
+        ORDER BY COUNT(*) DESC 
+        LIMIT 1;
+        """)
+        
+        active = self.cursor.fetchone()
+    
+        if not active:
+            print('No active member found yet.')
+        else:
+            name, borrow_count = active
+            print(f'Member name: {name}')
+            print(f'Books borrowed: {borrow_count}')
+            
+#×××××
+
+    def borrowed_books_report(self):
+        self.cursor.execute("""   
+        SELECT members.name, books.title, issued_books.issue_date,issued_books.status
+        FROM issued_books
+        JOIN members
+        ON issued_books.members_id = members.member_id
+        JOIN books
+        ON issued_books.book_id = books.book_id;
+        """)
+        report = self.cursor.fetchall()
+    
+        if not report:
+            print('No member report found')
+        else:
+            for name,title,issue_date, status in report :
+                print(f"Member: {name}")
+                print(f"Book: {title}")
+                print(f"Issued Date: {issue_date}")
+                print(f"Status: {status}")
+                print("-" * 20)
+            
+#×××××
+
+    def who_borrowed_which_book(self):
+        self.cursor.execute("""
+        SELECT members.name, books.title
+        FROM issued_books
+        JOIN members
+        ON issued_books.members_id = members.member_id
+        JOIN books
+        ON issued_books.book_id = books.book_id
+        """)
+        
+        books = self.cursor.fetchall()
+    
+        if not books:
+            print('No such data found.')
+        else:
+            for book in books:
+                print(book)
+                                                                       
+#×××××
+
+    def close(self):
+        self.conn.close()   
+        
+#××××   
+       
+library = Library()
+library.create_table()
+      
+print("=== LIBRARY MANAGEMENT SYSTEM===")
+
+print('1.add book')
+print('2.view book')
+print('3.search book')
+print('4.update book')
+print('5..delete book')
+print("6.add member")
+print("7.view member")
+print('8.search member')
+print('9.delete member')
+print("10.issue book")
+print('11.view issued books')
+print('12.current issued books')
+print('13.delete issued_records')
+print("14.return book")
+print('15.update status')
+print('16.update return date')
+print("17.available books")
+print("18.most Borrowed book")
+print('19.most active members')
+print('20.borrowed books report')
+print('21.who borrowed which book')
+print('22.exit')
+
+while True:
+    try:
+        choice = int(input('Enter choice: '))
+    except ValueError:
+        print('Please enter a valid choice.')
+        continue 
+    
+    if choice == 1:
+        library.add_book()
+    elif choice == 2:
+        library.view_book()
+    elif choice == 3:
+        library.search_book()
+    elif choice == 4:
+        library.update_book()
+    elif choice == 5:
+        library.delete_book()
+    elif choice == 6:
+        library.add_member()
+    elif choice == 7:
+        library.view_member()
+    elif choice == 8:
+        library.search_member()
+    elif choice == 9:
+        library.delete_member()
+    elif choice == 10:
+        library.issue_book()
+    elif choice == 11:
+        library.view_issued_books()
+    elif choice == 12:
+        library.current_issued_books()
+    elif choice == 13:
+        library.delete_issued_records()
+    elif choice == 14:
+        library.return_book()
+    elif choice == 15:
+        library.update_status()
+    elif choice == 16:
+        library.update_return_date()
+    elif choice == 17:
+        library.available_books()
+    elif choice == 18:
+        library.most_borrowed_book()
+    elif choice == 19:
+        library.most_active_members()
+    elif choice == 20:
+        library.borrowed_books_report()
+    elif choice == 21:
+        library.who_borrowed_which_book()
+    elif choice == 22:
+        library.close()
+        print('Thank you for using the Library Management System')
+        break
+    else: 
+        print("INVALID CHOICE!")
+                                                            
